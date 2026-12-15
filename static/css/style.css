@@ -1,0 +1,132 @@
+/* Thiết lập chung */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f6fa;
+  color: #333;
+}
+
+/* Bố cục tổng thể */
+.container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Thanh bên trái */
+.sidebar {
+  width: 240px;
+  background-color: #1e293b;
+  color: white;
+  padding: 25px 20px;
+}
+
+.sidebar h2 {
+  margin-bottom: 35px;
+  color: #60a5fa;
+}
+
+.sidebar ul {
+  list-style: none;
+}
+
+.sidebar li {
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sidebar li:hover,
+.sidebar li.active {
+  background-color: #334155;
+}
+
+/* Nội dung chính */
+.main-content {
+  flex: 1;
+  padding: 35px;
+}
+
+header {
+  margin-bottom: 30px;
+}
+
+header h1 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+header p {
+  color: #64748b;
+}
+
+/* Các thẻ thống kê */
+.statistics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.card {
+  background-color: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.card h3 {
+  font-size: 15px;
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+.card p {
+  font-size: 26px;
+  font-weight: bold;
+  color: #2563eb;
+}
+
+/* Khu vực giới thiệu */
+.welcome {
+  background-color: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.welcome h2 {
+  margin-bottom: 15px;
+}
+
+.welcome p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+/* Tương thích màn hình nhỏ */
+@media (max-width: 900px) {
+  .statistics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    width: 150px;
+    padding: 15px 10px;
+  }
+
+  .main-content {
+    padding: 20px 12px;
+  }
+
+  .statistics {
+    grid-template-columns: 1fr;
+  }
+}
