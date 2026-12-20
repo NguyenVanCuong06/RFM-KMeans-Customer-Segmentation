@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý dữ liệu - RFM System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <h2>RFM System</h2>
+
+        <ul>
+            <li>
+                <a href="/">Dashboard</a>
+            </li>
+
+            <li class="active">
+                <a href="/data">Quản lý dữ liệu</a>
+            </li>
+
+            <li>
+                <a href="/rfm">Phân tích RFM</a>
+            </li>
+
+            <li>
+                <a href="/kmeans">Phân cụm K-means</a>
+            </li>
+
+            <li>
+                <a href="/report">Báo cáo</a>
+            </li>
+        </ul>
+
+    </aside>
+
+
+    <!-- Main content -->
+    <main class="main-content">
+
+        <header>
+            <h1>Quản lý dữ liệu</h1>
+            <p>Dữ liệu giao dịch sau khi làm sạch</p>
+        </header>
+
+
+        <!-- Statistics -->
+        <section class="stats-container">
+
+            <div class="stat-card">
+                <h3>Tổng số giao dịch</h3>
+                <p>{{ "{:,}".format(total_transactions) }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Tổng khách hàng</h3>
+                <p>{{ "{:,}".format(total_customers) }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Số quốc gia</h3>
+                <p>{{ total_countries }}</p>
+            </div>
+
+        </section>
+
+
+        <!-- Search -->
+        <section class="table-section">
+
+            <h2>Tra cứu dữ liệu giao dịch</h2>
+
+            <form method="GET" action="/data" class="filter-form">
+
+                <label for="customer_id">
+                    Nhập mã khách hàng:
+                </label>
+
+                <input
+                    type="text"
+                    name="customer_id"
+                    id="customer_id"
+                    placeholder="Ví dụ: 12347"
+                    value="{{ keyword }}"
+                >
+
+                <button type="submit">Tìm kiếm</button>
+
+                <a href="/data" class="reset-link">Làm mới</a>
+
+            </form>
+
+            <p>
+                Tìm thấy {{ "{:,}".format(filtered_count) }} giao dịch.
+                Hiển thị tối đa 20 dòng.
+            </p>
+
+
+            <!-- Data table -->
+            <div class="table-responsive">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Mã hóa đơn</th>
+                            <th>Mã sản phẩm</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Số lượng</th>
+                            <th>Ngày giao dịch</th>
+                            <th>Đơn giá</th>
+                            <th>Mã khách hàng</th>
+                            <th>Quốc gia</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in data_list %}
+
+                        <tr>
+                            <td>{{ item.InvoiceNo }}</td>
+                            <td>{{ item.StockCode }}</td>
+                            <td>{{ item.Description }}</td>
+                            <td>{{ item.Quantity }}</td>
+                            <td>{{ item.InvoiceDate }}</td>
+                            <td>{{ item.UnitPrice }}</td>
+                            <td>{{ item.CustomerID }}</td>
+                            <td>{{ item.Country }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8">
+                                Không tìm thấy dữ liệu phù hợp.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

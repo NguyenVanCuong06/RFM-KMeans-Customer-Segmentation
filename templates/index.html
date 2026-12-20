@@ -1,73 +1,340 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>RFM - Customer Segmentation</title>
 
-    <!-- Kết nối file CSS -->
     <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}"
-    />
-  </head>
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
 
-  <body>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
     <div class="container">
-      <!-- Thanh điều hướng bên trái -->
-      <aside class="sidebar">
-        <h2>RFM System</h2>
 
-        <ul>
-          <li class="active">Dashboard</li>
-          <li>Quản lý dữ liệu</li>
-          <li>Phân tích RFM</li>
-          <li>Phân cụm K-means</li>
-          <li>Báo cáo</li>
-        </ul>
-      </aside>
+        <!-- Sidebar -->
+        <aside class="sidebar">
 
-      <!-- Nội dung chính -->
-      <main class="main-content">
-        <header>
-          <h1>Dashboard</h1>
-          <p>Hệ thống phân khúc khách hàng thương mại điện tử</p>
-        </header>
+            <h2>RFM System</h2>
 
-        <!-- Các thẻ thống kê -->
+            
+            <ul>
+                <li class="active">
+                    <a href="/">Dashboard</a>
+                </li>
 
-        <section class="statistics">
-          <div class="card">
-            <h3>Tổng khách hàng</h3>
-            <p>{{ customers }}</p>
-          </div>
+                <li>
+                    <a href="/data">Quản lý dữ liệu</a>
+                </li>
 
-          <div class="card">
-            <h3>Tổng doanh thu</h3>
-            <p>{{ revenue }} VNĐ</p>
-          </div>
+                <li>
+                    <a href="/rfm">Phân tích RFM</a>
+                </li>
 
-          <div class="card">
-            <h3>Tổng đơn hàng</h3>
-            <p>{{ orders }}</p>
-          </div>
+                <li>
+                    <a href="/kmeans">Phân cụm K-means</a>
+                </li>
 
-          <div class="card">
-            <h3>Số phân khúc</h3>
-            <p>{{ segments }}</p>
-          </div>
-        </section>
+                <li>
+                    <a href="/report">Báo cáo</a>
+                </li>
+            </ul>
 
-        <!-- Khu vực giới thiệu -->
-        <section class="welcome">
-          <h2>Chào mừng đến với hệ thống!</h2>
-          <p>
-            Hệ thống sử dụng mô hình RFM và thuật toán K-means để phân tích và
-            phân khúc khách hàng.
-          </p>
-        </section>
-      </main>
+
+        </aside>
+
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <header>
+                <h1>Dashboard</h1>
+                <p>Hệ thống phân khúc khách hàng bằng RFM và K-means</p>
+            </header>
+
+
+            <!-- Thống kê tổng quan -->
+            <section class="stats-container">
+
+                <div class="stat-card">
+                    <h3>Tổng khách hàng</h3>
+                    <p>{{ customers }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Tổng doanh thu</h3>
+                    <p>{{ revenue }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Tổng đơn hàng</h3>
+                    <p>{{ orders }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Số phân khúc</h3>
+                    <p>{{ total_segments }}</p>
+                </div>
+
+            </section>
+
+
+            <!-- Giới thiệu -->
+            <section class="welcome">
+
+                <h2>Chào mừng đến với hệ thống RFM</h2>
+
+                <p>
+                    Hệ thống sử dụng mô hình RFM kết hợp thuật toán
+                    K-means để phân nhóm khách hàng dựa trên hành vi
+                    mua sắm.
+                </p>
+
+            </section>
+
+
+            <!-- Bảng thống kê phân khúc -->
+            <section class="table-section">
+
+                <h2>Thống kê các phân khúc khách hàng</h2>
+
+                <div class="table-responsive">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Cluster</th>
+                                <th>Tên phân khúc</th>
+                                <th>Số khách hàng</th>
+                                <th>Tỷ lệ (%)</th>
+                                <th>Recency TB</th>
+                                <th>Frequency TB</th>
+                                <th>Monetary TB</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for segment in segments %}
+
+                            <tr>
+                                <td>{{ segment.Cluster }}</td>
+
+                                <td>
+                                    {{ segment.Segment_Name }}
+                                </td>
+
+                                <td>
+                                    {{ segment.Customer_Count }}
+                                </td>
+
+                                <td>
+                                    {{ "%.2f"|format(segment.Percentage) }}%
+                                </td>
+
+                                <td>
+                                    {{ "%.2f"|format(segment.Recency_Mean) }}
+                                </td>
+
+                                <td>
+                                    {{ "%.2f"|format(segment.Frequency_Mean) }}
+                                </td>
+
+                                <td>
+                                    {{ "{:,.2f}".format(segment.Monetary_Mean) }}
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- Biểu đồ phân bố khách hàng -->
+            <section class="welcome">
+
+                <h2>Biểu đồ phân bố khách hàng</h2>
+
+                <div style="width: 100%; max-width: 500px; margin: auto;">
+
+                    <canvas id="segmentChart"></canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- Danh sách khách hàng -->
+            <section class="table-section">
+
+                <h2>Danh sách khách hàng</h2>
+
+                <!-- Bộ lọc phân khúc -->
+                <form method="GET" action="/" class="filter-form">
+
+                    <label for="cluster">
+                        Chọn phân khúc khách hàng:
+                    </label>
+
+                    <select name="cluster" id="cluster">
+
+                        <option
+                            value="all"
+                            {% if selected_cluster == 'all' %}selected{% endif %}
+                        >
+                            Tất cả khách hàng
+                        </option>
+
+                        {% for i in range(4) %}
+
+                        <option
+                            value="{{ i }}"
+                            {% if selected_cluster == i|string %}selected{% endif %}
+                        >
+                            Cụm {{ i }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <button type="submit">Lọc</button>
+
+                </form>
+
+
+                <!-- Thông báo kết quả -->
+                <p>
+                    Tìm thấy {{ filtered_count }} khách hàng.
+                    Hiển thị tối đa 20 khách hàng.
+                </p>
+
+
+                <!-- Bảng khách hàng -->
+                <div class="table-responsive">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Customer ID</th>
+                                <th>Recency</th>
+                                <th>Frequency</th>
+                                <th>Monetary</th>
+                                <th>Cluster</th>
+                                <th>Tên phân khúc</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for customer in customer_list %}
+
+                            <tr>
+
+                                <td>
+                                    {{ customer.CustomerID }}
+                                </td>
+
+                                <td>
+                                    {{ customer.Recency }}
+                                </td>
+
+                                <td>
+                                    {{ customer.Frequency }}
+                                </td>
+
+                                <td>
+                                    {{ "{:,.2f}".format(customer.Monetary) }}
+                                </td>
+
+                                <td>
+                                    {{ customer.Cluster }}
+                                </td>
+
+                                <td>
+                                    {{ customer.Segment_Name }}
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
     </div>
-  </body>
+
+
+    
+    <script id="segment-data" type="application/json">
+        {{ segments | tojson }}
+    </script>
+
+    <script>
+        const segmentDataElement = document.getElementById('segment-data');
+
+        const segmentData = JSON.parse(segmentDataElement.textContent);
+
+        const chartLabels = segmentData.map(item => item.Segment_Name);
+        const chartValues = segmentData.map(item => item.Customer_Count);
+
+        const chartElement = document.getElementById('segmentChart');
+
+        new Chart(chartElement, {
+            type: 'pie',
+
+            data: {
+                labels: chartLabels,
+
+                datasets: [{
+                    label: 'Số lượng khách hàng',
+                    data: chartValues,
+                    backgroundColor: [
+                        '#3498db',
+                        '#2ecc71',
+                        '#f1c40f',
+                        '#e74c3c'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
 </html>

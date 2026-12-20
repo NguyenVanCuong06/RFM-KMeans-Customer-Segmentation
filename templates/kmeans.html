@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân cụm K-means - RFM System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <aside class="sidebar">
+
+        <h2>RFM System</h2>
+
+        <ul>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/data">Quản lý dữ liệu</a></li>
+            <li><a href="/rfm">Phân tích RFM</a></li>
+            <li class="active"><a href="/kmeans">Phân cụm K-means</a></li>
+            <li><a href="/report">Báo cáo</a></li>
+        </ul>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header>
+            <h1>Phân cụm khách hàng bằng K-means</h1>
+            <p>Kết quả phân nhóm khách hàng dựa trên các đặc trưng RFM</p>
+        </header>
+
+
+        <!-- Thông tin mô hình -->
+        <section class="stats-container">
+
+            <div class="stat-card">
+                <h3>Tổng khách hàng</h3>
+                <p>{{ "{:,}".format(total_customers) }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Số cụm K</h3>
+                <p>{{ total_clusters }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Thuật toán</h3>
+                <p>K-means</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Đặc trưng</h3>
+                <p>R - F - M</p>
+            </div>
+
+        </section>
+
+
+        <!-- Giới thiệu -->
+        <section class="welcome">
+
+            <h2>Giới thiệu thuật toán K-means</h2>
+
+            <p>
+                K-means là thuật toán học máy không giám sát,
+                được sử dụng để phân chia dữ liệu thành các cụm
+                dựa trên sự tương đồng giữa các điểm dữ liệu.
+            </p>
+
+            <p>
+                Trong đề tài này, thuật toán sử dụng ba đặc trưng
+                Recency, Frequency và Monetary để phân nhóm khách hàng.
+            </p>
+
+            <p>
+                Số cụm được lựa chọn là K = 4 nhằm tạo ra các nhóm
+                khách hàng có đặc điểm hành vi khác nhau và thuận tiện
+                cho việc phân tích.
+            </p>
+
+        </section>
+
+
+        <!-- Biểu đồ -->
+        <section class="welcome">
+
+            <h2>Biểu đồ phân bố các cụm</h2>
+
+            <div style="max-width: 550px; margin: auto;">
+                <canvas id="kmeansChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- Kết quả phân cụm -->
+        <section class="table-section">
+
+            <h2>Thống kê kết quả phân cụm</h2>
+
+            <div class="table-responsive">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Cluster</th>
+                            <th>Tên phân khúc</th>
+                            <th>Số khách hàng</th>
+                            <th>Tỷ lệ (%)</th>
+                            <th>Recency TB</th>
+                            <th>Frequency TB</th>
+                            <th>Monetary TB</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for cluster in cluster_list %}
+
+                        <tr>
+                            <td>{{ cluster.Cluster }}</td>
+                            <td>{{ cluster.Segment_Name }}</td>
+                            <td>{{ cluster.Customer_Count }}</td>
+                            <td>{{ "%.2f"|format(cluster.Percentage) }}%</td>
+                            <td>{{ "%.2f"|format(cluster.Recency_Mean) }}</td>
+                            <td>{{ "%.2f"|format(cluster.Frequency_Mean) }}</td>
+                            <td>{{ "{:,.2f}".format(cluster.Monetary_Mean) }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Nhận xét -->
+        <section class="welcome">
+
+            <h2>Nhận xét kết quả phân cụm</h2>
+
+            <p>
+                <strong>Cụm 0:</strong>
+                Khách hàng có thời gian mua gần đây nhưng tần suất
+                và mức chi tiêu còn thấp.
+            </p>
+
+            <p>
+                <strong>Cụm 1:</strong>
+                Nhóm khách hàng giá trị cao, có tần suất mua hàng
+                và mức chi tiêu lớn.
+            </p>
+
+            <p>
+                <strong>Cụm 2:</strong>
+                Nhóm khách hàng có mức độ hoạt động và chi tiêu
+                ở mức trung bình.
+            </p>
+
+            <p>
+                <strong>Cụm 3:</strong>
+                Khách hàng đã lâu chưa quay lại, tần suất mua hàng
+                và mức chi tiêu thấp.
+            </p>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- JavaScript biểu đồ -->
+<script id="cluster-data" type="application/json">
+    {{ cluster_list | tojson }}
+</script>
+
+<script>
+
+    const clusterData = JSON.parse(
+        document.getElementById('cluster-data').textContent
+    );
+
+    const clusterLabels = clusterData.map(
+        item => 'Cụm ' + item.Cluster
+    );
+
+    const clusterValues = clusterData.map(
+        item => item.Customer_Count
+    );
+
+    new Chart(document.getElementById('kmeansChart'), {
+
+        type: 'bar',
+
+        data: {
+            labels: clusterLabels,
+
+            datasets: [{
+                label: 'Số lượng khách hàng',
+                data: clusterValues,
+                backgroundColor: [
+                    '#3498db',
+                    '#2ecc71',
+                    '#f1c40f',
+                    '#e74c3c'
+                ],
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Số lượng khách hàng'
+                    }
+                }
+            }
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
