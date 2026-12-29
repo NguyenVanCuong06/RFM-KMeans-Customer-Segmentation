@@ -16,33 +16,7 @@
 <div class="container">
 
     <!-- Sidebar -->
-    <aside class="sidebar">
-
-        <h2>RFM System</h2>
-
-        <ul>
-            <li>
-                <a href="/">Dashboard</a>
-            </li>
-
-            <li class="active">
-                <a href="/data">Quản lý dữ liệu</a>
-            </li>
-
-            <li>
-                <a href="/rfm">Phân tích RFM</a>
-            </li>
-
-            <li>
-                <a href="/kmeans">Phân cụm K-means</a>
-            </li>
-
-            <li>
-                <a href="/report">Báo cáo</a>
-            </li>
-        </ul>
-
-    </aside>
+    {% include 'sidebar.html' %}
 
 
     <!-- Main content -->
@@ -52,6 +26,11 @@
             <h1>Quản lý dữ liệu</h1>
             <p>Dữ liệu giao dịch sau khi làm sạch</p>
         </header>
+<section class="table-section"><details><summary>Kiểm tra chất lượng dữ liệu</summary>
+<p>Các bước loại dòng được tính lần lượt. Giữ lại dòng trùng vì chưa xác định được giao dịch lặp. Ngoại lệ được đánh dấu ngoài khoảng Q1 − 1,5 IQR đến Q3 + 1,5 IQR.</p>
+<table><tbody>{% for key,value in audit.items() %}
+<tr><td>{{ key }}</td><td>{{ value }}</td></tr>{% endfor %}</tbody></table>
+</details></section>
 
 
         <!-- Statistics -->

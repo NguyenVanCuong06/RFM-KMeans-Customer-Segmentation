@@ -1,0 +1,24 @@
+{% extends 'analysis_base.html' %}
+{% block title %}Phân cụm khách hàng mới{% endblock %}
+{% block content %}
+<section class="table-section">
+    <h2>Thông tin mua hàng</h2>
+    <p>Dùng kỳ quan sát tương đương dữ liệu huấn luyện. Ví dụ 10 ngày, 15 hóa đơn, 8500 GBP.</p>
+    <form method="post" class="filter-form" style="flex-wrap:wrap">
+    {% for field, title, minimum, step in [('Recency','Ngày từ lần mua cuối',0,1),('Frequency','Số hóa đơn',1,1),('Monetary','Chi tiêu (GBP)',0,'any')] %}
+        <label>{{ title }}<br><input type="number" name="{{ field }}" min="{{ minimum }}" step="{{ step }}" required value="{{ request.form.get(field,'') }}"></label>
+    {% endfor %}
+        <button type="submit">Phân cụm</button>
+    </form>
+    {% if error %}<p role="alert" style="color:#b91c1c">{{ error }}</p>{% endif %}
+</section>
+{% if result %}
+<section class="welcome">
+    <h2>Cụm {{ result.label }} · {{ result.name }}</h2>
+    <p>Mô hình chọn tâm gần nhất sau khi biến đổi log và chuẩn hóa. Khoảng cách nhỏ hơn nghĩa là gần tâm hơn.</p>
+    {% for distance in result.distances %}
+        <p>Cụm {{ loop.index0 }} · {{ "%.3f"|format(distance) }} {{ '← gần nhất' if loop.index0 == result.label else '' }}</p>
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

@@ -12,17 +12,7 @@
 <body>
     <div class="container">
 
-        <aside class="sidebar">
-            <h2>RFM SYSTEM</h2>
-
-            <ul>
-                <li><a href="/">Dashboard</a></li>
-                <li><a href="/data">Quản lý dữ liệu</a></li>
-                <li><a href="/rfm">Phân tích RFM</a></li>
-                <li><a href="/kmeans">Phân cụm K-means</a></li>
-                <li class="active"><a href="/report">Báo cáo</a></li>
-            </ul>
-        </aside>
+        {% include 'sidebar.html' %}
 
         <main class="main-content">
 
@@ -97,9 +87,9 @@
 
                 <p>
                     Qua quá trình thử nghiệm từ K = 2 đến K = 10,
-                    K = 2 có Silhouette Score cao nhất là 0.4329.
+                    K = {{ stats.best.k }} có Silhouette cao nhất là {{ "%.4f"|format(stats.best.silhouette) }}.
                     Tuy nhiên, đề tài lựa chọn K = 4 với Silhouette Score
-                    là 0.3371 nhằm tạo ra nhiều nhóm khách hàng hơn,
+                    là {{ "%.4f"|format(stats.rows[stats.selected-2].silhouette) }} nhằm tạo ra nhiều nhóm khách hàng hơn,
                     giúp việc phân tích và đưa ra chiến lược kinh doanh
                     có tính thực tiễn hơn.
                 </p>
@@ -110,7 +100,7 @@
 
                 <p>
                     Hệ thống đã xây dựng được quy trình phân tích RFM
-                    kết hợp thuật toán K-means để phân khúc 4.338 khách hàng
+                    kết hợp thuật toán K-means để phân khúc {{ total_customers }} khách hàng
                     thành 4 nhóm có đặc điểm mua hàng khác nhau.
                 </p>
 

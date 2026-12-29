@@ -15,19 +15,7 @@
 
 <div class="container">
 
-    <aside class="sidebar">
-
-        <h2>RFM System</h2>
-
-        <ul>
-            <li><a href="/">Dashboard</a></li>
-            <li><a href="/data">Quản lý dữ liệu</a></li>
-            <li class="active"><a href="/rfm">Phân tích RFM</a></li>
-            <li><a href="/kmeans">Phân cụm K-means</a></li>
-            <li><a href="/report">Báo cáo</a></li>
-        </ul>
-
-    </aside>
+    {% include 'sidebar.html' %}
 
 
     <main class="main-content">
@@ -117,7 +105,11 @@
         </section>
 
 
-        <!-- Công thức RFM -->
+        <section class="table-section">
+<h2>Phân phối RFM trước và sau biến đổi</h2>
+<p>Trái là dữ liệu gốc, phải là log(1 + x). Mỗi cột đếm khách trong một khoảng. Phép log thu hẹp ảnh hưởng của các giá trị lớn trước khi chuẩn hóa.</p>
+<img style="width:100%" src="/static/plots/rfm.svg" alt="Sáu biểu đồ phân phối số ngày, số hóa đơn và chi tiêu GBP">
+</section>
         <section class="welcome">
 
             <h2>Ý nghĩa các chỉ số RFM</h2>

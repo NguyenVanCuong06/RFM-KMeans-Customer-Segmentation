@@ -1,6 +1,19 @@
 
 from flask import Flask, render_template, request
 import pandas as pd
+import json
+import math
+import joblib
+from train_final_model import DATA, FEATURES
+
+
+def metrics():
+    return json.loads((DATA / 'metrics.json').read_text(encoding='utf8'))
+
+
+def names():
+    return {int(i): label for i, label in metrics()['names'].items()}
+
 
 app = Flask(__name__)
 
@@ -12,14 +25,9 @@ app = Flask(__name__)
 @app.route('/')
 def home():
 
-    df = pd.read_csv('data/customer_segments.csv', index_col=0)
+    df = pd.read_csv(DATA / 'customer_segments.csv', index_col=0)
 
-    cluster_names = {
-        0: 'Mua gần đây, chi tiêu thấp',
-        1: 'Khách hàng giá trị cao',
-        2: 'Khách hàng trung bình',
-        3: 'Lâu chưa quay lại'
-    }
+    cluster_names = names()
 
     total_customers = len(df)
     total_revenue = df['Monetary'].sum()
@@ -88,7 +96,7 @@ def home():
 def data_management():
 
     # Đọc dữ liệu đã làm sạch
-    df = pd.read_csv('data/online_retail_clean.csv')
+    df = pd.read_csv(DATA / 'online_retail_clean.csv')
 
     # Thống kê dữ liệu
     total_transactions = len(df)
@@ -102,7 +110,7 @@ def data_management():
     if keyword:
         df = df[
             df['CustomerID'].astype(str).str.contains(
-                keyword, case=False, na=False
+                keyword, case=False, na=False, regex=False
             )
         ]
 
@@ -113,7 +121,7 @@ def data_management():
     data_list = df.head(20).to_dict('records')
 
     return render_template(
-        'data.html',
+        'data.html', audit=metrics()['audit'],
         total_transactions=total_transactions,
         total_customers=total_customers,
         total_countries=total_countries,
@@ -130,7 +138,7 @@ def data_management():
 def rfm_analysis():
 
     # Đọc dữ liệu RFM đã phân tích
-    df = pd.read_csv('data/rfm_data.csv', index_col=0)
+    original_df = df = pd.read_csv(DATA / 'rfm_data.csv', index_col=0)
 
     # Tìm kiếm khách hàng
     keyword = request.args.get('customer_id', '').strip()
@@ -138,12 +146,12 @@ def rfm_analysis():
     if keyword:
         df = df[
             df.index.astype(str).str.contains(
-                keyword, case=False, na=False
+                keyword, case=False, na=False, regex=False
             )
         ]
 
     # Thống kê tổng quan từ toàn bộ dữ liệu
-    original_df = pd.read_csv('data/rfm_data.csv', index_col=0)
+
 
     total_customers = len(original_df)
 
@@ -182,14 +190,9 @@ def rfm_analysis():
 @app.route('/kmeans')
 def kmeans_analysis():
 
-    df = pd.read_csv('data/customer_segments.csv', index_col=0)
+    df = pd.read_csv(DATA / 'customer_segments.csv', index_col=0)
 
-    cluster_names = {
-        0: 'Mua gần đây, chi tiêu thấp',
-        1: 'Khách hàng giá trị cao',
-        2: 'Khách hàng trung bình',
-        3: 'Lâu chưa quay lại'
-    }
+    cluster_names = names()
 
     # Thống kê các cụm
     cluster_summary = df.groupby('Cluster').agg(
@@ -218,14 +221,9 @@ def kmeans_analysis():
 # REPORT
 @app.route('/report')
 def report():
-    df = pd.read_csv('data/customer_segments.csv', index_col=0)
+    df = pd.read_csv(DATA / 'customer_segments.csv', index_col=0)
 
-    cluster_names = {
-        0: 'Mua gần đây, chi tiêu thấp',
-        1: 'Khách hàng giá trị cao',
-        2: 'Khách hàng trung bình',
-        3: 'Lâu chưa quay lại'
-    }
+    cluster_names = names()
 
     summary = df.groupby('Cluster').agg(
         Customer_Count=('Recency', 'count'),
@@ -240,10 +238,37 @@ def report():
     cluster_list = summary.to_dict('records')
 
     return render_template(
-        'report.html',
+        'report.html', stats=metrics(),
         total_customers=len(df),
         total_clusters=df['Cluster'].nunique(),
         cluster_list=cluster_list
     )
+
+@app.get('/evaluation')
+def evaluation():
+    return render_template('evaluation.html', stats=metrics())
+
+
+@app.route('/predict', methods=['GET', 'POST'])
+def predict():
+    result = error = None
+    if request.method == 'POST':
+        try:
+            r = int(request.form.get('Recency', ''))
+            f = int(request.form.get('Frequency', ''))
+            m = float(request.form.get('Monetary', ''))
+            if not (0 <= r <= 10**9 and 1 <= f <= 10**9 and math.isfinite(m) and m > 0):
+                raise ValueError
+        except ValueError:
+            error = 'Nhập số ngày nguyên từ 0, số hóa đơn nguyên từ 1 và chi tiêu dương hữu hạn.'
+        else:
+            model = joblib.load(DATA / 'rfm_pipeline.pkl')
+            customer = pd.DataFrame([[r, f, m]], columns=FEATURES)
+            label = int(model.predict(customer)[0])
+            result = dict(label=label, name=names()[label],
+                          distances=model.transform(customer)[0])
+    return render_template('predict.html', result=result, error=error), 400 if error else 200
+
+
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()

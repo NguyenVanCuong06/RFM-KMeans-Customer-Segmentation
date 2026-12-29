@@ -17,19 +17,7 @@
 
 <div class="container">
 
-    <aside class="sidebar">
-
-        <h2>RFM System</h2>
-
-        <ul>
-            <li><a href="/">Dashboard</a></li>
-            <li><a href="/data">Quản lý dữ liệu</a></li>
-            <li><a href="/rfm">Phân tích RFM</a></li>
-            <li class="active"><a href="/kmeans">Phân cụm K-means</a></li>
-            <li><a href="/report">Báo cáo</a></li>
-        </ul>
-
-    </aside>
+    {% include 'sidebar.html' %}
 
 
     <main class="main-content">
@@ -154,31 +142,11 @@
 
             <h2>Nhận xét kết quả phân cụm</h2>
 
-            <p>
-                <strong>Cụm 0:</strong>
-                Khách hàng có thời gian mua gần đây nhưng tần suất
-                và mức chi tiêu còn thấp.
-            </p>
-
-            <p>
-                <strong>Cụm 1:</strong>
-                Nhóm khách hàng giá trị cao, có tần suất mua hàng
-                và mức chi tiêu lớn.
-            </p>
-
-            <p>
-                <strong>Cụm 2:</strong>
-                Nhóm khách hàng có mức độ hoạt động và chi tiêu
-                ở mức trung bình.
-            </p>
-
-            <p>
-                <strong>Cụm 3:</strong>
-                Khách hàng đã lâu chưa quay lại, tần suất mua hàng
-                và mức chi tiêu thấp.
-            </p>
-
-        </section>
+            {% for c in cluster_list %}
+<p>Cụm {{ c.Cluster }} · {{ c.Segment_Name }} · {{ c.Customer_Count }} khách</p>
+{% endfor %}
+<a href="/evaluation">Xem đánh giá và lý do chọn K</a>
+</section>
 
     </main>
 

@@ -1,0 +1,32 @@
+{% extends 'analysis_base.html' %}
+{% block title %}Đánh giá K-Means{% endblock %}
+{% block content %}
+<section class="welcome">
+    <h2>Vì sao chọn K = {{ stats.selected }}?</h2>
+    <p>K = {{ stats.best.k }} tách nhóm tốt nhất theo Silhouette ({{ "%.4f"|format(stats.best.silhouette) }}).
+    K = {{ stats.selected }} đạt {{ "%.4f"|format(stats.rows[stats.selected-2].silhouette) }}.
+    Nhóm chọn bốn cụm để phân biệt khách giá trị cao, khách mới mua chi tiêu thấp,
+    khách trung bình và khách lâu chưa quay lại. Điểm màu cam đánh dấu lựa chọn này.</p>
+</section>
+<section class="table-section">
+    <h2>Elbow và Silhouette</h2>
+    <div style="display:flex;flex-wrap:wrap">
+    {% for key in ['inertia','silhouette'] %}
+        <img style="flex:1 1 360px;min-width:0;max-width:100%" src="/static/plots/{{ key }}.svg" alt="{{ key }} theo số cụm">
+    {% endfor %}
+    </div>
+    <p>Elbow tìm điểm mà mức giảm Inertia bắt đầu chậm lại. Silhouette càng cao thì các cụm càng tách biệt.</p>
+</section>
+<section class="table-section">
+    <h2>So sánh trên cùng dữ liệu RFM đã chuẩn hóa</h2>
+    <div class="table-responsive"><table>
+    <thead><tr><th>K</th><th>Inertia ↓</th><th>Silhouette ↑</th><th>Davies–Bouldin ↓</th><th>Calinski–Harabasz ↑</th><th>ARI ↑</th></tr></thead>
+    <tbody>{% for row in stats.rows %}
+        <tr {% if row.k == stats.selected %}style="background:#dbeafe;font-weight:bold"{% endif %}>
+        <td>{{ row.k }}</td>
+        {% for key in ['inertia','silhouette','db','ch','ari'] %}<td>{{ "%.4f"|format(row[key]) }}</td>{% endfor %}
+        </tr>
+    {% endfor %}</tbody></table></div>
+    <p>ARI trung bình so sánh nhãn khi đổi seed từ 42 sang 7, 21 và 99, mỗi lần chạy 10 khởi tạo. Gần 1 nghĩa là ít thay đổi khi khởi tạo lại. Chỉ số này chưa kiểm tra độ ổn định khi thay dữ liệu.</p>
+</section>
+{% endblock %}

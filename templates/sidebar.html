@@ -1,0 +1,10 @@
+<aside class="sidebar">
+    <h2>RFM System</h2>
+    <ul>
+    {% for path, title in [('/', 'Dashboard'), ('/data', 'Quản lý dữ liệu'),
+        ('/rfm', 'Phân tích RFM'), ('/evaluation', 'Đánh giá mô hình'),
+        ('/kmeans', 'Phân cụm K-means'), ('/predict', 'Khách hàng mới'), ('/report', 'Báo cáo')] %}
+        <li class="{{ 'active' if request.path == path else '' }}"><a href="{{ path }}">{{ title }}</a></li>
+    {% endfor %}
+    </ul>
+</aside>
