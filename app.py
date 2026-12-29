@@ -3,6 +3,7 @@ from flask import Flask, render_template, request
 import pandas as pd
 import json
 import math
+from functools import lru_cache
 import joblib
 from train_final_model import DATA, FEATURES
 
@@ -21,6 +22,15 @@ app = Flask(__name__)
 # ==============================
 # DASHBOARD
 # ==============================
+
+@lru_cache(maxsize=1)
+def monthly_sales(modified):
+    sales = pd.read_csv(DATA / 'online_retail_clean.csv',
+                        usecols=['InvoiceDate', 'Quantity', 'UnitPrice'])
+    months = sales.InvoiceDate.str[:7]
+    totals = (sales.Quantity * sales.UnitPrice).groupby(months).sum()
+    return [(month[5:] + '/' + month[2:4], float(value)) for month, value in totals.items()]
+
 
 @app.route('/')
 def home():
@@ -77,6 +87,7 @@ def home():
 
     return render_template(
         'index.html',
+        monthly=monthly_sales((DATA / 'online_retail_clean.csv').stat().st_mtime_ns),
         customers=total_customers,
         revenue="{:,.0f}".format(total_revenue),
         orders=total_orders,

@@ -1,75 +1,11 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Báo cáo - RFM K-means</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-    <div class="container">
-
-        {% include 'sidebar.html' %}
-
-        <main class="main-content">
-
-            <h1>Báo cáo tổng kết</h1>
-            <p>Tổng hợp kết quả phân khúc khách hàng bằng RFM và K-means.</p>
-
-            <div class="cards">
-                <div class="card">
-                    <h3>Tổng khách hàng</h3>
-                    <h2>{{ total_customers }}</h2>
-                </div>
-
-                <div class="card">
-                    <h3>Số nhóm khách hàng</h3>
-                    <h2>{{ total_clusters }}</h2>
-                </div>
-
-                <div class="card">
-                    <h3>Thuật toán</h3>
-                    <h2>K-means</h2>
-                </div>
-            </div>
-
-            <section class="table-section">
-                <h2>1. Kết quả phân khúc khách hàng</h2>
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Cluster</th>
-                            <th>Nhóm khách hàng</th>
-                            <th>Số lượng</th>
-                            <th>Tỷ lệ (%)</th>
-                            <th>Recency TB</th>
-                            <th>Frequency TB</th>
-                            <th>Monetary TB</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for item in cluster_list %}
-                        <tr>
-                            <td>{{ item.Cluster }}</td>
-                            <td>{{ item.Segment_Name }}</td>
-                            <td>{{ item.Customer_Count }}</td>
-                            <td>{{ "%.2f"|format(item.Percentage) }}%</td>
-                            <td>{{ "%.2f"|format(item.Recency_Mean) }}</td>
-                            <td>{{ "%.2f"|format(item.Frequency_Mean) }}</td>
-                            <td>{{ "{:,.2f}".format(item.Monetary_Mean) }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </section>
-
-            <section class="table-section">
-                <h2>2. Quy trình thực hiện</h2>
+{% extends 'analysis_base.html' %}
+{% block title %}Báo cáo tổng kết{% endblock %}
+{% block subtitle %}Phân khúc khách hàng bằng RFM và K-Means{% endblock %}
+{% block content %}
+<div class="stats-container">{% for label,value in [('Khách hàng',total_customers),('Phân khúc',total_clusters),('Thuật toán','K-Means')] %}
+<div class="stat-card"><h3>{{ label }}</h3><p>{{ value }}</p></div>{% endfor %}</div>
+{% set segments = cluster_list %}{% include 'segments.html' %}
+<section><h2> Quy trình thực hiện</h2>
 
                 <ol>
                     <li>Thu thập dữ liệu giao dịch Online Retail.</li>
@@ -83,7 +19,7 @@
             </section>
 
             <section class="table-section">
-                <h2>3. Kết quả lựa chọn số cụm</h2>
+                <h2> Kết quả lựa chọn số cụm</h2>
 
                 <p>
                     Qua quá trình thử nghiệm từ K = 2 đến K = 10,
@@ -96,7 +32,7 @@
             </section>
 
             <section class="table-section">
-                <h2>4. Kết luận</h2>
+                <h2> Kết luận</h2>
 
                 <p>
                     Hệ thống đã xây dựng được quy trình phân tích RFM
@@ -112,10 +48,4 @@
                     chăm sóc và tiếp thị phù hợp với từng nhóm.
                 </p>
             </section>
-
-            <button onclick="window.print()">In báo cáo</button>
-
-        </main>
-    </div>
-</body>
-</html>
+{% endblock %}

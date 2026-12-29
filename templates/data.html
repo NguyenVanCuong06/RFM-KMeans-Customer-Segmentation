@@ -1,32 +1,8 @@
-
-<!DOCTYPE html>
-<html lang="vi">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản lý dữ liệu - RFM System</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-
-<div class="container">
-
-    <!-- Sidebar -->
-    {% include 'sidebar.html' %}
-
-
-    <!-- Main content -->
-    <main class="main-content">
-
-        <header>
-            <h1>Quản lý dữ liệu</h1>
-            <p>Dữ liệu giao dịch sau khi làm sạch</p>
-        </header>
-<section class="table-section"><details><summary>Kiểm tra chất lượng dữ liệu</summary>
+{% extends 'analysis_base.html' %}
+{% block title %}Dữ liệu giao dịch{% endblock %}
+{% block subtitle %}Tra cứu hóa đơn và kiểm tra dữ liệu sau làm sạch{% endblock %}
+{% block content %}
+<section class="table-section audit"><details><summary>Kiểm tra chất lượng dữ liệu</summary>
 <p>Các bước loại dòng được tính lần lượt. Giữ lại dòng trùng vì chưa xác định được giao dịch lặp. Ngoại lệ được đánh dấu ngoài khoảng Q1 − 1,5 IQR đến Q3 + 1,5 IQR.</p>
 <table><tbody>{% for key,value in audit.items() %}
 <tr><td>{{ key }}</td><td>{{ value }}</td></tr>{% endfor %}</tbody></table>
@@ -135,10 +111,4 @@
             </div>
 
         </section>
-
-    </main>
-
-</div>
-
-</body>
-</html>
+{% endblock %}

@@ -1,50 +1,26 @@
-
-<!DOCTYPE html>
-<html lang="vi">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phân tích RFM - RFM System</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-
-<div class="container">
-
-    {% include 'sidebar.html' %}
-
-
-    <main class="main-content">
-
-        <header>
-            <h1>Phân tích RFM</h1>
-            <p>Phân tích hành vi mua sắm của khách hàng dựa trên ba chỉ số RFM</p>
-        </header>
-
-
-        <!-- Giải thích RFM -->
+{% extends 'analysis_base.html' %}
+{% block title %}Phân tích RFM{% endblock %}
+{% block subtitle %}Lần mua gần nhất, tần suất và chi tiêu của khách hàng{% endblock %}
+{% block content %}
+<!-- Giải thích RFM -->
         <section class="stats-container">
 
             <div class="stat-card">
                 <h3>Recency (R)</h3>
-                <p>R thấp</p>
-                <span>Khách hàng mới mua gần đây.</span>
+                <p>{{ "%.1f"|format(recency_mean) }} ngày</p>
+                <span>Trung bình mỗi khách</span>
             </div>
 
             <div class="stat-card">
                 <h3>Frequency (F)</h3>
-                <p>F cao</p>
-                <span>Khách hàng mua hàng thường xuyên.</span>
+                <p>{{ "%.1f"|format(frequency_mean) }} đơn</p>
+                <span>Trung bình mỗi khách</span>
             </div>
 
             <div class="stat-card">
                 <h3>Monetary (M)</h3>
-                <p>M cao</p>
-                <span>Khách hàng có tổng chi tiêu lớn.</span>
+                <p>£{{ "{:,.0f}".format(monetary_mean) }}</p>
+                <span>Trung bình mỗi khách</span>
             </div>
 
         </section>
@@ -202,10 +178,4 @@
             </div>
 
         </section>
-
-    </main>
-
-</div>
-
-</body>
-</html>
+{% endblock %}

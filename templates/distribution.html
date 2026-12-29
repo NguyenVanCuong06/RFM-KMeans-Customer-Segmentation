@@ -1,0 +1,9 @@
+<section><h2>Phân bổ khách hàng</h2>
+{% set ring = namespace(offset=0) %}
+<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true">
+{% for s in segments %}
+<circle class="c{{ s.Cluster }}" cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="16" pathLength="100" stroke-dasharray="{{ s.Percentage-0.42 }} 100" stroke-dashoffset="{{ -ring.offset }}" transform="rotate(-90 60 60)"/>
+{% set ring.offset = ring.offset + s.Percentage %}{% endfor %}
+</svg><div><strong>{{ "{:,}".format(customers) }}</strong>Khách hàng</div></div>
+{% for s in segments %}<div class="legend c{{ s.Cluster }}"><i></i>{{ s.Segment_Name }}<b>{{ "%.1f"|format(s.Percentage) }}%</b></div>{% endfor %}
+</section>

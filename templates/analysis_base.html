@@ -1,11 +1,16 @@
 <!doctype html>
 <html lang="vi"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ self.title() }} · RFM System</title>
-<link rel="stylesheet" href="/static/css/style.css">
-</head><body><div class="container">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ self.title() }} · RFM Studio</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+</head><body>
 {% include 'sidebar.html' %}
-<main class="main-content">
-<header><h1>{% block title %}{% endblock %}</h1></header>
+<main>
+<div class="top"><a href="/">RFM Studio</a> <span>/</span> {{ self.title() }}
+{% if request.path == '/report' %}<button onclick="window.print()">In báo cáo</button>
+{% elif request.path != '/predict' %}<a class="button" href="/predict">＋ Khách hàng mới</a>{% endif %}</div>
+<div class="page">
+<header><h1>{% block title %}{% endblock %}</h1>
+<p>{% block subtitle %}Phân khúc khách hàng · Online Retail{% endblock %}</p></header>
 {% block content %}{% endblock %}
-</main></div></body></html>
+</div></main></body></html>

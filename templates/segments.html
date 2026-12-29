@@ -1,0 +1,3 @@
+<section><h2>So sánh các phân khúc</h2>
+<div class="table-responsive"><table><thead><tr><th>Phân khúc</th><th>Khách hàng</th><th>Tỷ lệ</th><th>R TB (ngày)</th><th>F TB (đơn)</th><th>M TB (£)</th></tr></thead>
+<tbody>{% for s in segments %}<tr class="c{{ s.Cluster }}"><td><i></i>{{ s.Cluster }} · {{ s.Segment_Name }}</td><td>{{ "{:,}".format(s.Customer_Count) }}</td><td>{{ "%.2f"|format(s.Percentage) }}%</td><td>{{ "%.2f"|format(s.Recency_Mean) }}</td><td>{{ "%.2f"|format(s.Frequency_Mean) }}</td><td>{{ "{:,.2f}".format(s.Monetary_Mean) }}</td></tr>{% endfor %}</tbody></table></div></section>
